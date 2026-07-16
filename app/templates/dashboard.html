@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - TaxBridge AI{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <p class="eyebrow">{{ user.firm_name }}</p>
+    <h1>CA reconciliation dashboard</h1>
+  </div>
+</div>
+<div class="stats">
+  <div class="stat"><span>{{ counts.total }}</span><small>Total clients</small></div>
+  <div class="stat"><span>{{ counts.pending }}</span><small>Documents pending</small></div>
+  <div class="stat"><span>{{ counts.needs }}</span><small>Need clarification</small></div>
+  <div class="stat"><span>{{ counts.ready }}</span><small>Ready/review</small></div>
+</div>
+<section class="grid dashboard-grid">
+  <div class="card">
+    <h2>Add client</h2>
+    <form method="post" action="/app/clients" class="form compact">
+      <label>Name <input required name="name" placeholder="Priya Sharma"></label>
+      <label>Email <input required type="email" name="email" placeholder="priya@example.com"></label>
+      <label>PAN <input name="pan" placeholder="ABCDE1234F" maxlength="10"></label>
+      <label>Assessment year <input name="assessment_year" value="AY 2026-27"></label>
+      <button class="button" type="submit">Create client</button>
+    </form>
+  </div>
+  <div class="card wide">
+    <h2>Client files</h2>
+    <table class="table">
+      <thead><tr><th>Client</th><th>PAN</th><th>Status</th><th>Score</th><th></th></tr></thead>
+      <tbody>
+      {% for client in clients %}
+        <tr>
+          <td><strong>{{ client.name }}</strong><br><span class="muted">{{ client.email }}</span></td>
+          <td>{{ client.pan or '-' }}</td>
+          <td><span class="pill {{ client.status|replace(' ', '-')|lower }}">{{ client.status }}</span></td>
+          <td>{{ client.readiness_score }}/100</td>
+          <td><a class="button small secondary" href="/app/clients/{{ client.id }}">Open</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No clients yet. Add the first salaried client above.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

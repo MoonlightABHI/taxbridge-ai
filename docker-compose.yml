@@ -1,0 +1,13 @@
+services:
+  taxbridge:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_SECRET_KEY: "replace-me-in-prod"
+      DATABASE_URL: "sqlite:////app/data/taxbridge.db"
+      DATA_DIR: "/app/data"
+    volumes:
+      - taxbridge_data:/app/data
+volumes:
+  taxbridge_data:

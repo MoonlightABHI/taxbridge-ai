@@ -1,0 +1,34 @@
+{% extends "public_base.html" %}
+{% block title %}TaxBridge AI - Form 16, AIS and 26AS readiness{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">India-focused CA workflow SaaS</p>
+    <h1>Stop chasing tax documents. Start reviewing clean mismatch reports.</h1>
+    <p class="lead">TaxBridge AI turns Form 16, AIS, Form 26AS, salary slips and supporting proofs into a CA-ready filing-readiness report. It does not file returns in v1; it fixes the messy pre-filing workflow first.</p>
+    <div class="actions">
+      <a class="button" href="/register">Create CA workspace</a>
+      <a class="button secondary" href="/login">Login</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <h3>What the MVP checks</h3>
+    <ul class="checklist">
+      <li>Form 16 vs AIS salary mismatch</li>
+      <li>Form 16 vs 26AS TDS mismatch</li>
+      <li>Multiple employer and previous salary risk</li>
+      <li>Old vs new regime deduction conflicts</li>
+      <li>AIS other income and ITR form eligibility flags</li>
+      <li>Client clarification checklist and PDF report</li>
+    </ul>
+  </div>
+</section>
+<section class="grid three">
+  <div class="card"><h3>For CAs</h3><p>Get a structured intake inbox, parser output, mismatch flags and client-ready clarification requests before return preparation begins.</p></div>
+  <div class="card"><h3>For payroll teams</h3><p>Reduce employee panic around Form 16, regime selection and year-end TDS shocks with proactive document hygiene workflows.</p></div>
+  <div class="card"><h3>For employees</h3><p>Upload documents once and receive a plain-English readiness report for CA review.</p></div>
+</section>
+<section class="notice">
+  <strong>Important:</strong> This MVP is a reconciliation and filing-readiness aid. It does not provide final tax advice, file ITRs, submit AIS feedback, or integrate with government e-filing APIs.
+</section>
+{% endblock %}

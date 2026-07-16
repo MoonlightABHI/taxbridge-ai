@@ -1,0 +1,8 @@
+Test run in build environment:
+
+$ pytest -q
+5 passed, 2 warnings in 1.54s
+
+Additional checks:
+- python -m compileall app scripts tests: success
+- Generated sample PDF report rendered with PDF skill render_pdf.py at 150 DPI and visually inspected: success

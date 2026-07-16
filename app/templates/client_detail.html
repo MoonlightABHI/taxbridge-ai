@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }} - TaxBridge AI{% endblock %}
+{% block content %}
+<div class="page-title split">
+  <div>
+    <p class="eyebrow">{{ client.assessment_year }}</p>
+    <h1>{{ client.name }}</h1>
+    <p class="muted">{{ client.email }} | PAN: {{ client.pan or 'Not captured' }}</p>
+  </div>
+  <div class="right-actions">
+    <form action="/app/clients/{{ client.id }}/analyze" method="post" class="inline"><button class="button">Run reconciliation</button></form>
+    <a class="button secondary" href="/app/clients/{{ client.id }}/report.pdf">Download PDF report</a>
+  </div>
+</div>
+<div class="status-panel">
+  <div>
+    <span class="pill {{ client.status|replace(' ', '-')|lower }}">{{ client.status }}</span>
+    <h2>{{ analysis.status }}</h2>
+    <p class="muted">Computed readiness score: {{ analysis.readiness_score }}/100</p>
+  </div>
+  <div class="score"><span>{{ analysis.readiness_score }}</span><small>/100</small></div>
+</div>
+<section class="grid two">
+  <div class="card">
+    <h2>Secure client upload link</h2>
+    <p class="muted">Share this link with the client or employee. They do not need a login.</p>
+    <input class="copy" readonly value="{{ request.url.scheme }}://{{ request.url.netloc }}{{ upload_url }}">
+    <p><a class="button small secondary" target="_blank" href="{{ upload_url }}">Open client portal</a></p>
+  </div>
+  <div class="card">
+    <h2>Upload as CA</h2>
+    <form method="post" enctype="multipart/form-data" action="/app/clients/{{ client.id }}/documents" class="form compact">
+      <label>Document type
+        <select name="kind">
+          <option value="FORM16">Form 16</option>
+          <option value="AIS">AIS</option>
+          <option value="FORM26AS">Form 26AS</option>
+          <option value="SALARY_SLIP">Salary slip</option>
+          <option value="SUPPORTING">Supporting tax documents</option>
+        </select>
+      </label>
+      <label>Files <input required type="file" name="files" multiple accept=".pdf,.csv,.json,.txt"></label>
+      <button class="button" type="submit">Upload and parse</button>
+    </form>
+  </div>
+</section>
+<section class="grid two">
+  <div class="card wide">
+    <h2>Extracted summary</h2>
+    <table class="table compact-table">
+      <tr><th>Form 16 salary</th><td>Rs {{ "{:,}".format(analysis.summary.form16_salary or 0) }}</td><th>Form 16 TDS</th><td>Rs {{ "{:,}".format(analysis.summary.form16_tds or 0) }}</td></tr>
+      <tr><th>AIS salary</th><td>Rs {{ "{:,}".format(analysis.summary.ais_salary or 0) }}</td><th>AIS TDS</th><td>Rs {{ "{:,}".format(analysis.summary.ais_tds or 0) }}</td></tr>
+      <tr><th>26AS salary</th><td>Rs {{ "{:,}".format(analysis.summary.form26as_salary or 0) }}</td><th>26AS TDS</th><td>Rs {{ "{:,}".format(analysis.summary.form26as_tds or 0) }}</td></tr>
+      <tr><th>AIS interest</th><td>Rs {{ "{:,}".format(analysis.summary.ais_interest or 0) }}</td><th>Capital gains</th><td>Rs {{ "{:,}".format(analysis.summary.ais_capital_gains or 0) }}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Status labels</h2>
+    <ul class="legend">
+      <li><span class="dot"></span>Documents Pending</li>
+      <li><span class="dot parse"></span>Parsing Complete</li>
+      <li><span class="dot bad"></span>Mismatch Found</li>
+      <li><span class="dot warn"></span>Needs Client Clarification</li>
+      <li><span class="dot review"></span>Ready for CA Review</li>
+      <li><span class="dot good"></span>Ready to File</li>
+    </ul>
+  </div>
+</section>
+<section class="grid two">
+  <div class="card wide">
+    <h2>Uploaded documents</h2>
+    <table class="table">
+      <thead><tr><th>File</th><th>Kind</th><th>Parse</th><th>Size</th><th></th></tr></thead>
+      <tbody>
+      {% for doc in client.documents %}
+        <tr>
+          <td><strong>{{ doc.original_filename }}</strong><br><span class="muted">SHA-256 {{ doc.sha256[:10] }}...</span></td>
+          <td>{{ doc.kind }}</td>
+          <td>{{ doc.parse_status }}{% if doc.parse_error %}<br><span class="alert-inline">{{ doc.parse_error }}</span>{% endif %}</td>
+          <td>{{ (doc.size_bytes / 1024)|round(1) }} KB</td>
+          <td>
+            <a class="button small secondary" href="/app/documents/{{ doc.id }}/download">Download</a>
+            <form method="post" action="/app/documents/{{ doc.id }}/delete" class="inline"><button class="link-danger">Delete</button></form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No documents uploaded yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card wide">
+    <h2>Mismatch findings</h2>
+    {% for finding in client.findings %}
+      <div class="finding {{ finding.severity }}">
+        <span>{{ finding.severity|upper }}</span>
+        <h3>{{ finding.title }}</h3>
+        <p>{{ finding.description }}</p>
+        <p class="muted"><strong>Action:</strong> {{ finding.suggested_action }}</p>
+      </div>
+    {% else %}
+      {% for finding in analysis.findings %}
+      <div class="finding {{ finding.severity }}">
+        <span>{{ finding.severity|upper }}</span>
+        <h3>{{ finding.title }}</h3>
+        <p>{{ finding.description }}</p>
+        <p class="muted"><strong>Action:</strong> {{ finding.suggested_action }}</p>
+      </div>
+      {% else %}
+      <p class="muted">No findings yet. Upload the three core documents and run reconciliation.</p>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</section>
+<section class="card">
+  <h2>Client clarification checklist</h2>
+  <table class="table">
+    <thead><tr><th>Status</th><th>Item</th><th>Requested document</th><th></th></tr></thead>
+    <tbody>
+    {% for item in client.checklist_items %}
+      <tr>
+        <td>{{ item.status }}</td>
+        <td><strong>{{ item.title }}</strong><br><span class="muted">{{ item.reason }}</span></td>
+        <td>{{ item.requested_document or '-' }}</td>
+        <td><form method="post" action="/app/checklist/{{ item.id }}/toggle"><button class="button small secondary" type="submit">Toggle</button></form></td>
+      </tr>
+    {% else %}
+      {% for item in analysis.checklist %}
+        <tr><td>{{ item.status }}</td><td><strong>{{ item.title }}</strong><br><span class="muted">{{ item.reason }}</span></td><td>{{ item.requested_document or '-' }}</td><td class="muted">Run reconciliation to persist</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No checklist items.</td></tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="notice">
+  <strong>Compliance note:</strong> This status is not final tax advice. A qualified CA should review documents, rules, portal data and client explanations before ITR preparation or filing.
+</section>
+{% endblock %}

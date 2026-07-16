@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Settings - TaxBridge AI{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <p class="eyebrow">Admin settings</p>
+    <h1>{{ user.firm_name }}</h1>
+  </div>
+</div>
+<section class="grid two">
+  <div class="card">
+    <h2>Workspace</h2>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Plan:</strong> {{ user.plan }}</p>
+    <p><strong>Role:</strong> {{ user.role }}</p>
+    <p class="muted">MVP billing placeholder: Razorpay subscription hooks can be added later. Avoid collecting card data directly.</p>
+  </div>
+  <div class="card">
+    <h2>Security posture</h2>
+    <ul class="checklist">
+      <li>HTTP-only signed session cookie</li>
+      <li>PBKDF2 password hashing</li>
+      <li>Encrypted local file storage using Fernet</li>
+      <li>SHA-256 document hashes</li>
+      <li>Audit log for key actions</li>
+    </ul>
+  </div>
+</section>
+<section class="card">
+  <h2>Recent audit log</h2>
+  <table class="table">
+    <thead><tr><th>Time</th><th>Action</th><th>Client</th><th>Details</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for log in audit_logs %}
+      <tr><td>{{ log.created_at.strftime('%d-%b %H:%M') }}</td><td>{{ log.action }}</td><td>{{ log.client_id or '-' }}</td><td>{{ log.details or '-' }}</td><td>{{ log.ip_address or '-' }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">No audit events yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

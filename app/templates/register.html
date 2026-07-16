@@ -1,0 +1,15 @@
+{% extends "public_base.html" %}
+{% block title %}Register - TaxBridge AI{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Create CA workspace</h1>
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+  <form method="post" action="/register" class="form">
+    <label>Firm name <input required name="firm_name" placeholder="Agarwal & Co." /></label>
+    <label>Email <input required type="email" name="email" placeholder="ca@example.com" /></label>
+    <label>Password <input required type="password" name="password" placeholder="Minimum 8 characters" /></label>
+    <button class="button" type="submit">Create workspace</button>
+  </form>
+  <p class="muted">Demo-friendly local auth using signed HTTP-only cookies and PBKDF2 password hashing.</p>
+</div>
+{% endblock %}

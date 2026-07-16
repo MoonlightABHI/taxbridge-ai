@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TaxBridge AI{% endblock %}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/app"><span class="mark">TB</span> TaxBridge AI</a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/app">Dashboard</a>
+      <a href="/app/settings">Settings</a>
+      <form action="/logout" method="post" class="inline"><button class="link-button">Logout</button></form>
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

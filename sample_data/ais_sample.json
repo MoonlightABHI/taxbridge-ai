@@ -1,0 +1,41 @@
+{
+  "taxpayer": {
+    "name": "Priya Sharma",
+    "pan": "ABCDE1234F",
+    "assessment_year": "AY 2026-27"
+  },
+  "transactions": [
+    {
+      "category": "Salary",
+      "source": "Acme India Private Limited",
+      "tan": "BLRA12345B",
+      "amount": 1200000,
+      "tds": 118000
+    },
+    {
+      "category": "Salary",
+      "source": "Beta Services LLP",
+      "tan": "MUMA54321C",
+      "amount": 350000,
+      "tds": 21000
+    },
+    {
+      "category": "Interest from savings bank",
+      "source": "HDFC Bank",
+      "amount": 18500,
+      "tds": 0
+    },
+    {
+      "category": "Dividend",
+      "source": "NSDL/CDSL",
+      "amount": 7200,
+      "tds": 0
+    },
+    {
+      "category": "Capital Gains u/s 112A",
+      "source": "Broker",
+      "amount": 145000,
+      "tds": 0
+    }
+  ]
+}

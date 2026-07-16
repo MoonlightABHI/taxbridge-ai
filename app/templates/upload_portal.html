@@ -1,0 +1,25 @@
+{% extends "public_base.html" %}
+{% block title %}Secure upload - TaxBridge AI{% endblock %}
+{% block content %}
+<div class="auth-card large">
+  <p class="eyebrow">Secure document upload</p>
+  <h1>{{ client.name }}</h1>
+  <p class="muted">Upload files requested by your CA/payroll reviewer for {{ client.assessment_year }}. Files are encrypted at rest in this MVP.</p>
+  {% if success %}<div class="alert success">Uploaded successfully. Your CA can now run reconciliation.</div>{% endif %}
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="form">
+    <label>Document type
+      <select name="kind">
+        <option value="FORM16">Form 16</option>
+        <option value="AIS">AIS</option>
+        <option value="FORM26AS">Form 26AS</option>
+        <option value="SALARY_SLIP">Salary slip</option>
+        <option value="SUPPORTING">Supporting tax documents</option>
+      </select>
+    </label>
+    <label>Files <input required type="file" name="files" multiple accept=".pdf,.csv,.json,.txt"></label>
+    <button class="button" type="submit">Upload documents</button>
+  </form>
+  <div class="notice small-text">Do not upload someone else's PAN/tax documents. This portal is only for reconciliation and filing-readiness review, not direct ITR filing.</div>
+</div>
+{% endblock %}
